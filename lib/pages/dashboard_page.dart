@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 // Mengimpor model data, database helper, dan formulir produk
 import '../models/produk.dart';
 import '../helpers/database_helper.dart';
+import '../helpers/thermal_receipt_helper.dart'; // [BARU MINGGU 15]
 import 'form_produk_page.dart';
 import 'kelola_pelanggan_page.dart';
 
@@ -102,7 +103,7 @@ class _DashboardPageState extends State<DashboardPage> {
               Navigator.pop(ctx); // Tutup dialog modal
               // Eksekusi DELETE ke SQLite
               await DatabaseHelper.instance.deleteProduk(item.id!);
-              if (!mounted) return;
+              if (!context.mounted) return; // [UBAH MINGGU 15]
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(
@@ -184,20 +185,11 @@ class _DashboardPageState extends State<DashboardPage> {
             borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
             child: Stack(
               children: [
-                Image.network(
+                // [UBAH MINGGU 15]: Renderer lintas-platform (Base64 kamera/galeri & URL web)
+                ThermalReceiptHelper.buildProductImage(
                   item.gambarUrl,
                   height: 105,
                   width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => Container(
-                    height: 105,
-                    color: Colors.grey.shade200,
-                    child: const Icon(
-                      Icons.fastfood,
-                      size: 36,
-                      color: Colors.grey,
-                    ),
-                  ),
                 ),
                 // Badge diskon promo
                 if (item.diskonPersen > 0)

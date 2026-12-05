@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/database_helper.dart';
+import '../helpers/thermal_receipt_helper.dart'; // [BARU MINGGU 15]
 import '../models/produk.dart';
 import '../models/pelanggan.dart';
 import '../models/cart_item.dart';
@@ -1017,6 +1018,8 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
         nominalKembali: kembali,
         metodePembayaran: metode,
         statusTransaksi: 'SELESAI',
+        namaKaryawan: _activeCashierName, // [BARU MINGGU 15]
+        namaPelanggan: namaPelanggan, // [BARU MINGGU 15]
       );
 
       final details = items.map((item) {
@@ -1121,6 +1124,22 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
             ),
           ),
           actions: [
+            // [BARU MINGGU 15]: Tombol Preview & Cetak Struk Thermal 58mm (ESC/POS)
+            OutlinedButton.icon(
+              icon: const Icon(Icons.print_outlined, size: 18),
+              label: const Text('Struk Thermal 58mm'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: _primary,
+                side: BorderSide(color: _primary),
+              ),
+              onPressed: () {
+                ThermalReceiptHelper.showThermalPreviewDialog(
+                  context,
+                  transaksi: trx,
+                  details: details,
+                );
+              },
+            ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(backgroundColor: _primary),
               onPressed: () => Navigator.pop(ctx),
